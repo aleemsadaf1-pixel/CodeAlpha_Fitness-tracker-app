@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitPulse – Your Personal Fitness Tracker</title>
+  <meta name="description" content="FitPulse is a beautiful, easy-to-use fitness tracker app. Log workouts, track steps, monitor calories, and visualize your progress with stunning charts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Animated background blobs -->
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+  <div class="bg-blob blob-3"></div>
+
+  <!-- ===== SIDEBAR NAV ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 20h4l3-10 4 20 4-14 3 8h4l3-6h3" stroke="url(#grad1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#6366f1"/>
+                <stop offset="100%" style="stop-color:#06b6d4"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="logo-text">FitPulse</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+
+    <nav class="nav-links">
+      <a href="#" class="nav-item active" id="nav-dashboard" data-page="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-log" data-page="log">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Log Activity</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-history" data-page="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Activity Log</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-goals" data-page="goals">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span>Goals</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-avatar">
+        <span>FP</span>
+      </div>
+      <div class="user-info">
+        <p class="user-name">Fitness Pro</p>
+        <p class="user-status">Active</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ---- PAGE: DASHBOARD ---- -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-subtitle" id="dashGreeting">Good morning! Let's crush your goals today 💪</p>
+        </div>
+        <div class="date-display" id="currentDate"></div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card" id="card-steps">
+          <div class="stat-icon steps-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Steps Today</p>
+            <p class="stat-value" id="stat-steps">0</p>
+            <div class="stat-bar">
+              <div class="stat-bar-fill steps-bar" id="bar-steps" style="width:0%"></div>
+            </div>
+            <p class="stat-target" id="target-steps">Goal: 10,000</p>
+          </div>
+        </div>
+
+        <div class="stat-card" id="card-calories">
+          <div class="stat-icon calories-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c0 0-6 6-6 12a6 6 0 0 0 12 0c0-6-6-12-6-12z"/></svg>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Calories Burned</p>
+            <p class="stat-value" id="stat-calories">0</p>
+            <div class="stat-bar">
+              <div class="stat-bar-fill calories-bar" id="bar-calories" style="width:0%"></div>
+            </div>
+            <p class="stat-target" id="target-calories">Goal: 500 kcal</p>
+          </div>
+        </div>
+
+        <div class="stat-card" id="card-workouts">
+          <div class="stat-icon workouts-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4v16M18 4v16M3 8h4m10 0h4M3 16h4m10 0h4"/></svg>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Workouts</p>
+            <p class="stat-value" id="stat-workouts">0</p>
+            <div class="stat-bar">
+              <div class="stat-bar-fill workouts-bar" id="bar-workouts" style="width:0%"></div>
+            </div>
+            <p class="stat-target" id="target-workouts">Goal: 1/day</p>
+          </div>
+        </div>
+
+        <div class="stat-card" id="card-duration">
+          <div class="stat-icon duration-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Active Minutes</p>
+            <p class="stat-value" id="stat-duration">0</p>
+            <div class="stat-bar">
+              <div class="stat-bar-fill duration-bar" id="bar-duration" style="width:0%"></div>
+            </div>
+            <p class="stat-target" id="target-duration">Goal: 60 min</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-grid">
+        <div class="chart-card wide">
+          <div class="chart-header">
+            <h2 class="chart-title">Weekly Activity</h2>
+            <div class="chart-legend">
+              <span class="legend-dot steps-dot"></span><span>Steps</span>
+              <span class="legend-dot calories-dot"></span><span>Calories</span>
+            </div>
+          </div>
+          <canvas id="weeklyChart" height="120"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <h2 class="chart-title">Workout Types</h2>
+          </div>
+          <div class="doughnut-wrapper">
+            <canvas id="typeChart"></canvas>
+            <div class="doughnut-center" id="doughnutCenter">
+              <p class="doughnut-number">0</p>
+              <p class="doughnut-label">total</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="recent-card">
+        <div class="chart-header">
+          <h2 class="chart-title">Recent Activities</h2>
+          <a href="#" class="view-all" id="viewAllBtn">View All →</a>
+        </div>
+        <div class="activity-list" id="recentList">
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2c0 0-6 6-6 12a6 6 0 0 0 12 0c0-6-6-12-6-12z"/></svg>
+            <p>No activities yet. Start logging to see your progress!</p>
+            <button class="btn-primary btn-sm" id="quickLogBtn">Log First Activity</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- PAGE: LOG ACTIVITY ---- -->
+    <section class="page" id="page-log">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Log Activity</h1>
+          <p class="page-subtitle">Track your fitness journey, one activity at a time</p>
+        </div>
+      </div>
+
+      <!-- Exercise Type Picker -->
+      <div class="type-picker-card">
+        <h2 class="section-label">Choose Exercise Type</h2>
+        <div class="type-grid" id="typeGrid">
+          <button class="type-btn active" data-type="Running" id="type-Running">
+            <span class="type-emoji">🏃</span>
+            <span>Running</span>
+          </button>
+          <button class="type-btn" data-type="Walking" id="type-Walking">
+            <span class="type-emoji">🚶</span>
+            <span>Walking</span>
+          </button>
+          <button class="type-btn" data-type="Cycling" id="type-Cycling">
+            <span class="type-emoji">🚴</span>
+            <span>Cycling</span>
+          </button>
+          <button class="type-btn" data-type="Swimming" id="type-Swimming">
+            <span class="type-emoji">🏊</span>
+            <span>Swimming</span>
+          </button>
+          <button class="type-btn" data-type="Gym" id="type-Gym">
+            <span class="type-emoji">🏋️</span>
+            <span>Gym</span>
+          </button>
+          <button class="type-btn" data-type="Yoga" id="type-Yoga">
+            <span class="type-emoji">🧘</span>
+            <span>Yoga</span>
+          </button>
+          <button class="type-btn" data-type="HIIT" id="type-HIIT">
+            <span class="type-emoji">⚡</span>
+            <span>HIIT</span>
+          </button>
+          <button class="type-btn" data-type="Other" id="type-Other">
+            <span class="type-emoji">🎯</span>
+            <span>Other</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Log Form -->
+      <form class="log-form" id="logForm" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="input-date">Date</label>
+            <input type="date" id="input-date" name="date" required />
+          </div>
+          <div class="form-group">
+            <label for="input-duration">Duration (minutes)</label>
+            <input type="number" id="input-duration" name="duration" min="1" max="600" placeholder="e.g. 45" required />
+          </div>
+          <div class="form-group">
+            <label for="input-steps">Steps</label>
+            <input type="number" id="input-steps" name="steps" min="0" max="100000" placeholder="e.g. 8500" />
+          </div>
+          <div class="form-group">
+            <label for="input-calories">Calories Burned</label>
+            <input type="number" id="input-calories" name="calories" min="0" max="5000" placeholder="e.g. 350" />
+          </div>
+          <div class="form-group">
+            <label for="input-distance">Distance (km)</label>
+            <input type="number" id="input-distance" name="distance" min="0" step="0.1" placeholder="e.g. 5.2" />
+          </div>
+          <div class="form-group">
+            <label for="input-intensity">Intensity</label>
+            <select id="input-intensity" name="intensity">
+              <option value="Low">🟢 Low</option>
+              <option value="Medium" selected>🟡 Medium</option>
+              <option value="High">🔴 High</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label for="input-notes">Notes (optional)</label>
+            <textarea id="input-notes" name="notes" rows="3" placeholder="How did it feel? Any personal records?"></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="reset" class="btn-secondary" id="resetFormBtn">Clear</button>
+          <button type="submit" class="btn-primary" id="submitBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Save Activity
+          </button>
+        </div>
+      </form>
+
+      <!-- Quick Stats Below Form -->
+      <div class="quick-tip-card">
+        <div class="tip-icon">💡</div>
+        <p>Tip: Log your activities daily to unlock streak achievements and see your weekly trends on the dashboard!</p>
+      </div>
+    </section>
+
+    <!-- ---- PAGE: HISTORY ---- -->
+    <section class="page" id="page-history">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Activity Log</h1>
+          <p class="page-subtitle">Your complete fitness history</p>
+        </div>
+        <div class="header-actions">
+          <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search activities…" />
+          <button class="btn-danger btn-sm" id="clearAllBtn">Clear All</button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all" id="filter-all">All</button>
+        <button class="filter-btn" data-filter="Running" id="filter-Running">🏃 Running</button>
+        <button class="filter-btn" data-filter="Walking" id="filter-Walking">🚶 Walking</button>
+        <button class="filter-btn" data-filter="Cycling" id="filter-Cycling">🚴 Cycling</button>
+        <button class="filter-btn" data-filter="Gym" id="filter-Gym">🏋️ Gym</button>
+        <button class="filter-btn" data-filter="Swimming" id="filter-Swimming">🏊 Swimming</button>
+        <button class="filter-btn" data-filter="Yoga" id="filter-Yoga">🧘 Yoga</button>
+        <button class="filter-btn" data-filter="HIIT" id="filter-HIIT">⚡ HIIT</button>
+      </div>
+
+      <div class="history-list" id="historyList">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <p>No activities logged yet. Go to "Log Activity" to start!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- PAGE: GOALS ---- -->
+    <section class="page" id="page-goals">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Goals & Progress</h1>
+          <p class="page-subtitle">Set your daily targets and crush them</p>
+        </div>
+      </div>
+
+      <!-- Goal Cards -->
+      <div class="goals-grid">
+        <div class="goal-card">
+          <div class="goal-header">
+            <div class="goal-icon steps-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <div>
+              <h2 class="goal-name">Daily Steps</h2>
+              <p class="goal-current" id="goal-steps-current">Today: 0 steps</p>
+            </div>
+          </div>
+          <div class="goal-ring-wrapper">
+            <svg class="goal-ring" viewBox="0 0 120 120" id="ring-steps">
+              <circle class="ring-bg" cx="60" cy="60" r="50" />
+              <circle class="ring-fill steps-ring" cx="60" cy="60" r="50" id="ringFill-steps" />
+              <text x="60" y="55" class="ring-percent" id="ring-steps-pct">0%</text>
+              <text x="60" y="72" class="ring-sublabel">completed</text>
+            </svg>
+          </div>
+          <div class="goal-input-row">
+            <label for="goal-input-steps">Target Steps</label>
+            <input type="number" id="goal-input-steps" min="1000" max="50000" step="500" />
+            <button class="btn-primary btn-sm" data-goal="steps" id="setGoal-steps">Set</button>
+          </div>
+        </div>
+
+        <div class="goal-card">
+          <div class="goal-header">
+            <div class="goal-icon calories-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c0 0-6 6-6 12a6 6 0 0 0 12 0c0-6-6-12-6-12z"/></svg>
+            </div>
+            <div>
+              <h2 class="goal-name">Calories Burned</h2>
+              <p class="goal-current" id="goal-calories-current">Today: 0 kcal</p>
+            </div>
+          </div>
+          <div class="goal-ring-wrapper">
+            <svg class="goal-ring" viewBox="0 0 120 120" id="ring-calories">
+              <circle class="ring-bg" cx="60" cy="60" r="50" />
+              <circle class="ring-fill calories-ring" cx="60" cy="60" r="50" id="ringFill-calories" />
+              <text x="60" y="55" class="ring-percent" id="ring-calories-pct">0%</text>
+              <text x="60" y="72" class="ring-sublabel">completed</text>
+            </svg>
+          </div>
+          <div class="goal-input-row">
+            <label for="goal-input-calories">Target Calories</label>
+            <input type="number" id="goal-input-calories" min="100" max="3000" step="50" />
+            <button class="btn-primary btn-sm" data-goal="calories" id="setGoal-calories">Set</button>
+          </div>
+        </div>
+
+        <div class="goal-card">
+          <div class="goal-header">
+            <div class="goal-icon duration-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div>
+              <h2 class="goal-name">Active Minutes</h2>
+              <p class="goal-current" id="goal-duration-current">Today: 0 min</p>
+            </div>
+          </div>
+          <div class="goal-ring-wrapper">
+            <svg class="goal-ring" viewBox="0 0 120 120" id="ring-duration">
+              <circle class="ring-bg" cx="60" cy="60" r="50" />
+              <circle class="ring-fill duration-ring" cx="60" cy="60" r="50" id="ringFill-duration" />
+              <text x="60" y="55" class="ring-percent" id="ring-duration-pct">0%</text>
+              <text x="60" y="72" class="ring-sublabel">completed</text>
+            </svg>
+          </div>
+          <div class="goal-input-row">
+            <label for="goal-input-duration">Target Minutes</label>
+            <input type="number" id="goal-input-duration" min="10" max="300" step="5" />
+            <button class="btn-primary btn-sm" data-goal="duration" id="setGoal-duration">Set</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Summary -->
+      <div class="weekly-summary-card">
+        <h2 class="chart-title">This Week's Summary</h2>
+        <div class="weekly-stats" id="weeklySummary">
+          <div class="weekly-stat">
+            <p class="weekly-stat-val" id="week-steps">0</p>
+            <p class="weekly-stat-label">Total Steps</p>
+          </div>
+          <div class="weekly-stat">
+            <p class="weekly-stat-val" id="week-calories">0</p>
+            <p class="weekly-stat-label">Calories Burned</p>
+          </div>
+          <div class="weekly-stat">
+            <p class="weekly-stat-val" id="week-workouts">0</p>
+            <p class="weekly-stat-label">Workouts</p>
+          </div>
+          <div class="weekly-stat">
+            <p class="weekly-stat-val" id="week-duration">0 min</p>
+            <p class="weekly-stat-label">Active Time</p>
+          </div>
+          <div class="weekly-stat">
+            <p class="weekly-stat-val" id="week-distance">0 km</p>
+            <p class="weekly-stat-label">Distance</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div class="toast" id="toast">
+    <span class="toast-icon" id="toastIcon">✅</span>
+    <span id="toastMsg">Activity saved!</span>
+  </div>
+
+  <!-- ===== CONFIRM MODAL ===== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h3 class="modal-title" id="modalTitle">Confirm Action</h3>
+      <p class="modal-body" id="modalBody">Are you sure?</p>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="modalCancel">Cancel</button>
+        <button class="btn-danger" id="modalConfirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
